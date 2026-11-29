@@ -9526,55 +9526,59 @@
       "categoryId": "dom",
       "categoryTitle": "DOM",
       "title": "Crear y agregar elementos: createElement() y append()",
-      "summary": "Crear y agregar elementos: createElement() y append(). El DOM representa el documento HTML como un árbol de nodos que JavaScript puede consultar y modificar.",
+      "summary": "Aprendé a crear elementos HTML desde JavaScript y agregarlos al árbol del documento con createElement() y append().",
       "sections": [
         {
           "title": "Qué es y cómo funciona",
-          "body": "Crear y agregar elementos: createElement() y append(): El DOM representa el documento HTML como un árbol de nodos que JavaScript puede consultar y modificar. Usá querySelector para seleccionar, textContent para texto y classList para clases. Evitá insertar HTML no confiable mediante innerHTML."
+          "body": "document.createElement() construye un nuevo elemento HTML y devuelve el nodo creado. En ese momento todavía no forma parte del documento visible: existe en memoria. Después podés configurar su texto, atributos y clases, y conectarlo a un elemento existente con append(). Así construís interfaces a partir de datos sin concatenar cadenas de HTML."
         },
         {
           "title": "Cómo se utiliza",
-          "body": "Para estudiar crear y agregar elementos: createelement() y append(), identificá primero qué problema resuelve y qué valores intervienen. Después ejecutá un ejemplo pequeño, inspeccioná el resultado y probá un caso diferente. Usá querySelector para seleccionar, textContent para texto y classList para clases. Evitá insertar HTML no confiable mediante innerHTML."
+          "body": "El proceso tiene tres momentos: seleccioná el contenedor que recibirá el contenido, creá el elemento que necesitás y preparalo; por último, agregalo al contenedor. append() inserta nodos o cadenas al final y acepta varios argumentos. También podés crear un DocumentFragment, reunir allí varios nodos y agregar el fragmento de una sola vez. Si el nodo ya estaba en otro lugar del documento, append() lo mueve: no crea una copia."
         },
         {
           "title": "Ejemplo práctico",
-          "code": "const titulo = document.querySelector(\"#titulo\");\ntitulo.textContent = \"Texto actualizado\";\ntitulo.classList.add(\"resaltado\");",
+          "body": "Este ejemplo crea un elemento de lista, le asigna texto y una clase, y finalmente lo incorpora como último hijo de la lista.",
+          "code": "const lista = document.querySelector(\"#tareas\");\n\nif (lista) {\n  const tarea = document.createElement(\"li\");\n  tarea.textContent = \"Aprender el DOM\";\n  tarea.classList.add(\"tarea\");\n  lista.append(tarea);\n}",
           "language": "javascript"
         },
         {
           "title": "Errores frecuentes",
           "list": [
-            "No comprobar los valores de entrada ni sus tipos.",
-            "Confundir una característica del lenguaje con una API disponible solo en ciertos entornos.",
-            "No contemplar casos límite, errores o valores inesperados."
+            "Creer que createElement() inserta el elemento automáticamente. Primero lo crea; todavía hay que agregarlo al documento.",
+            "Intentar agregar el nodo a un selector que no encontró ningún elemento. Comprobá que el contenedor exista antes de llamar a append().",
+            "Usar innerHTML para insertar texto que escribió una persona. Ese texto podría interpretarse como marcado HTML.",
+            "Esperar que append() devuelva el nodo agregado. append() no devuelve un valor; guardá la referencia creada con createElement() si necesitás reutilizarla."
           ]
         },
         {
           "title": "Buenas prácticas",
           "list": [
-            "Preferí nombres descriptivos y ejemplos pequeños que se puedan probar por separado.",
-            "Consultá la consola y las herramientas de desarrollo cuando el resultado no sea el esperado.",
-            "Probá el comportamiento con más de un conjunto de datos antes de dar el código por terminado."
+            "Usá textContent para colocar texto, especialmente cuando proviene de formularios, archivos o servicios externos.",
+            "Asigná clases con classList y configurá atributos mediante propiedades o métodos apropiados.",
+            "Guardá la referencia al nodo que creaste: después podés modificarlo, escuchar eventos o quitarlo.",
+            "Cuando armes varios elementos relacionados, podés prepararlos en un DocumentFragment y agregar el fragmento al contenedor."
           ]
         },
         {
-          "title": "Práctica guiada 1 · Seleccionar y modificar",
-          "body": "Ejemplo centrado en «Crear y agregar elementos: createElement() y append()». Leé los comentarios y modificá el dato de entrada para observar el resultado.",
-          "code": "const li = document.createElement(\"li\");\nli.textContent = \"Aprender DOM\";\ndocument.querySelector(\"#tareas\")?.append(li);",
+          "title": "Práctica guiada 1 · Crear un elemento de lista",
+          "body": "La variable tarea conserva la referencia al nuevo nodo. Antes de append(), todavía no aparece dentro de la lista.",
+          "code": "const lista = document.querySelector(\"#tareas\");\nconst tarea = document.createElement(\"li\");\ntarea.textContent = \"Practicar createElement()\";\nlista.append(tarea);",
           "language": "javascript"
         },
         {
-          "title": "Práctica guiada 2 · Crear un elemento",
-          "body": "Caso práctico de «Crear y agregar elementos: createElement() y append()» en una situación habitual de desarrollo.",
-          "code": "const boton = document.createElement(\"button\");\nboton.type = \"button\";\nboton.textContent = \"Eliminar\";\nboton.addEventListener(\"click\", () => boton.closest(\"li\")?.remove());",
+          "title": "Práctica guiada 2 · Agregar varios hijos",
+          "body": "append() admite varios argumentos. Podés crear una tarjeta y agregarle un título y una descripción en la misma operación.",
+          "code": "const tarjeta = document.createElement(\"article\");\nconst titulo = document.createElement(\"h2\");\nconst descripcion = document.createElement(\"p\");\n\ntitulo.textContent = \"Mi primera tarjeta\";\ndescripcion.textContent = \"Construida con nodos del DOM.\";\ntarjeta.append(titulo, descripcion);\n\ndocument.querySelector(\"#contenedor\").append(tarjeta);",
           "language": "javascript"
         },
         {
           "title": "Qué tenés que observar",
           "list": [
-            "Qué valor recibe cada variable y cómo cambia durante la ejecución.",
-            "Qué devuelve la expresión, método o función y dónde se utiliza ese resultado.",
-            "Qué ocurre al probar un caso distinto o un valor inesperado."
+            "createElement() devuelve un nodo nuevo, pero no lo inserta por sí solo.",
+            "textContent cambia el contenido textual sin interpretar el texto como HTML.",
+            "append() agrega los nodos al final del contenedor y respeta el orden de los argumentos.",
+            "Si agregás un nodo que ya tenía otro padre, cambia de ubicación en lugar de duplicarse."
           ]
         }
       ],
@@ -9582,68 +9586,71 @@
         "level": "Intermedio",
         "estimatedMinutes": 14,
         "goals": [
-          "Explicar con tus palabras qué significa crear y agregar elementos: createelement() y append().",
-          "Reconocer cuándo conviene utilizarlo y qué resultado produce.",
-          "Modificar el ejemplo, ejecutarlo y explicar el resultado."
+          "Distinguir entre crear un nodo y agregarlo al documento.",
+          "Construir elementos con createElement(), textContent y classList.",
+          "Insertar uno o varios nodos con append().",
+          "Reconocer cuándo conviene preparar varios elementos con DocumentFragment."
         ],
         "exampleVariants": [
           {
-            "title": "Ejemplo guiado · concepto central",
-            "description": "Ejemplo centrado en «Crear y agregar elementos: createElement() y append()». Leé los comentarios y modificá el dato de entrada para observar el resultado.",
-            "code": "const li = document.createElement(\"li\");\nli.textContent = \"Aprender DOM\";\ndocument.querySelector(\"#tareas\")?.append(li);"
+            "title": "Ejemplo guiado · Crear y agregar un elemento",
+            "description": "Creá un elemento li, prepará su contenido y agregalo al final de una lista que ya existe.",
+            "code": "const lista = document.querySelector(\"#tareas\");\nconst tarea = document.createElement(\"li\");\ntarea.textContent = \"Aprender el DOM\";\nlista.append(tarea);"
           },
           {
-            "title": "Ejemplo aplicado · segundo escenario",
-            "description": "Caso práctico de «Crear y agregar elementos: createElement() y append()» en una situación habitual de desarrollo.",
-            "code": "const boton = document.createElement(\"button\");\nboton.type = \"button\";\nboton.textContent = \"Eliminar\";\nboton.addEventListener(\"click\", () => boton.closest(\"li\")?.remove());"
+            "title": "Ejemplo aplicado · Construir una tarjeta",
+            "description": "Los nodos se pueden anidar antes de insertar la tarjeta completa en el documento.",
+            "code": "const tarjeta = document.createElement(\"article\");\nconst titulo = document.createElement(\"h2\");\nconst texto = document.createElement(\"p\");\n\ntitulo.textContent = \"DOM\";\ntexto.textContent = \"Una estructura que JavaScript puede modificar.\";\ntarjeta.append(titulo, texto);\ndocument.querySelector(\"main\").append(tarjeta);"
           },
           {
-            "title": "Variación · caso alternativo",
-            "description": "Variación de «Crear y agregar elementos: createElement() y append()» para comprobar un caso distinto y evitar errores frecuentes.",
-            "code": "const lista = document.querySelector(\"#lista\");\nconst fragmento = document.createDocumentFragment();\n[\"HTML\", \"CSS\", \"JavaScript\"].forEach(texto => {\n  const li = document.createElement(\"li\"); li.textContent = texto; fragmento.append(li);\n});\nlista?.append(fragmento);"
+            "title": "Variación · Preparar varios elementos",
+            "description": "DocumentFragment permite reunir los nuevos nodos fuera del documento y luego insertar sus hijos en el contenedor.",
+            "code": "const lista = document.querySelector(\"#tareas\");\nconst fragmento = document.createDocumentFragment();\n\n[\"HTML\", \"CSS\", \"JavaScript\"].forEach(nombre => {\n  const item = document.createElement(\"li\");\n  item.textContent = nombre;\n  fragmento.append(item);\n});\n\nlista.append(fragmento);"
           },
           {
-            "title": "Comprobación · probá y compará",
-            "description": "Prueba adicional de «Crear y agregar elementos: createElement() y append()». Anticipá qué ocurrirá antes de ejecutar el código.",
-            "code": "const tarjeta = document.createElement(\"article\");\ntarjeta.className = \"tarjeta\";\ntarjeta.innerHTML = \"<h2>Nuevo tema</h2>\";\n// Para texto dinámico no confiable, preferí textContent en vez de innerHTML."
+            "title": "Comprobación · Mostrar texto sin interpretarlo",
+            "description": "El contenido escrito por una persona debe tratarse como texto y no convertirse directamente en marcado HTML.",
+            "code": "const entrada = \"<img src=x onerror=alert(1)>\";\nconst mensaje = document.createElement(\"p\");\n\nmensaje.textContent = entrada;\ndocument.querySelector(\"main\").append(mensaje);\n// Se muestra el texto; no se crea una imagen ni se ejecuta código."
           }
         ],
         "lab": {
-          "title": "Laboratorio JavaScript: experimentá y observá",
-          "instructions": "Editá el HTML, CSS o JavaScript y presioná Ejecutar. El código se ejecuta dentro de una vista previa aislada. Restablecer recupera el ejemplo original.",
-          "html": "<main class=\"demo\"><h2 id=\"titulo\">Título original</h2><button id=\"cambiar\">Cambiar título</button></main>",
-          "css": "body{font-family:system-ui;padding:24px;background:#f4f6fb}.demo{padding:20px;background:white;border-radius:14px}button{padding:9px 13px;background:#d5ad3e;border:0}",
-          "js": "document.querySelector(\"#cambiar\").addEventListener(\"click\",()=>{const t=document.querySelector(\"#titulo\");t.textContent=\"El DOM fue actualizado\";t.style.color=\"#a8790a\"});",
-          "starterHtml": "<main class=\"demo\"><h2 id=\"titulo\">Título original</h2><button id=\"cambiar\">Cambiar título</button></main>",
-          "starterCss": "body{font-family:system-ui;padding:24px;background:#f4f6fb}.demo{padding:20px;background:white;border-radius:14px}button{padding:9px 13px;background:#d5ad3e;border:0}",
-          "starterJs": "document.querySelector(\"#cambiar\").addEventListener(\"click\",()=>{const t=document.querySelector(\"#titulo\");t.textContent=\"El DOM fue actualizado\";t.style.color=\"#a8790a\"});"
+          "title": "Laboratorio DOM · Construí una lista interactiva",
+          "instructions": "Escribí una tarea y presioná «Agregar elemento». La demostración crea un li, le asigna texto y un botón, y agrega el nodo a la lista. Después podés quitar elementos. Modificá el HTML, CSS o JavaScript y ejecutá tus propios cambios.",
+          "html": "<main class=\"demo\">\n  <header class=\"demo__header\">\n    <span class=\"demo__eyebrow\">LABORATORIO DOM</span>\n    <h2>Mi lista de tareas</h2>\n    <p>Agregá un elemento y observá cómo se incorpora al documento.</p>\n  </header>\n  <form id=\"taskForm\" class=\"task-form\">\n    <label for=\"taskInput\">Nueva tarea</label>\n    <div class=\"task-form__row\">\n      <input id=\"taskInput\" name=\"task\" type=\"text\" maxlength=\"52\" placeholder=\"Ej. Practicar el DOM\" required>\n      <button type=\"submit\">Agregar elemento</button>\n    </div>\n  </form>\n  <p id=\"emptyState\" class=\"empty-state\" role=\"status\">Todavía no hay tareas. Creá la primera.</p>\n  <ul id=\"taskList\" class=\"task-list\" aria-label=\"Tareas creadas\"></ul>\n  <p id=\"feedback\" class=\"feedback\" aria-live=\"polite\"></p>\n</main>",
+          "css": "* { box-sizing: border-box; }\nbody { margin: 0; padding: 20px; background: #f2f5fa; color: #17243b; font-family: system-ui, sans-serif; }\n.demo { max-width: 620px; margin: 0 auto; padding: 22px; border: 1px solid #dce4ef; border-radius: 18px; background: #fff; box-shadow: 0 12px 32px #20385d12; }\n.demo__eyebrow { color: #9b741d; font-size: 11px; font-weight: 800; letter-spacing: .12em; }\n.demo__header h2 { margin: 8px 0; font-size: 25px; }\n.demo__header p { margin: 0 0 22px; color: #617089; font-size: 14px; line-height: 1.55; }\n.task-form label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }\n.task-form__row { display: flex; gap: 8px; }\n.task-form input { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font: inherit; }\n.task-form button, .task-remove { border: 0; border-radius: 9px; background: #b58b2c; color: #fff; font: 700 12px system-ui, sans-serif; cursor: pointer; }\n.task-form button { padding: 0 14px; }\n.task-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }\n.task-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e0e7f0; border-radius: 10px; background: #f8fafc; }\n.task-item span { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }\n.task-remove { flex: 0 0 auto; padding: 8px 10px; background: #e8edf5; color: #40516c; }\n.empty-state, .feedback { color: #65748c; font-size: 13px; line-height: 1.5; }\n.feedback { min-height: 20px; margin-bottom: 0; }\nbutton:focus-visible, input:focus-visible { outline: 3px solid #6a91e8; outline-offset: 3px; }\n@media (max-width: 440px) { body { padding: 10px; } .demo { padding: 16px; } .task-form__row { flex-direction: column; } .task-form button { min-height: 42px; }}",
+          "js": "const form = document.querySelector(\"#taskForm\");\nconst input = document.querySelector(\"#taskInput\");\nconst list = document.querySelector(\"#taskList\");\nconst emptyState = document.querySelector(\"#emptyState\");\nconst feedback = document.querySelector(\"#feedback\");\n\nform.addEventListener(\"submit\", event => {\n  event.preventDefault();\n  const text = input.value.trim();\n\n  if (!text) {\n    feedback.textContent = \"Escribí una tarea antes de agregarla.\";\n    input.focus();\n    return;\n  }\n\n  // 1. Crear los nodos que formarán el nuevo elemento.\n  const item = document.createElement(\"li\");\n  const label = document.createElement(\"span\");\n  const remove = document.createElement(\"button\");\n\n  // 2. Preparar el contenido y los atributos.\n  item.classList.add(\"task-item\");\n  label.textContent = text;\n  remove.type = \"button\";\n  remove.classList.add(\"task-remove\");\n  remove.textContent = \"Quitar\";\n\n  // 3. Conectar los hijos y luego insertar el elemento en la lista.\n  item.append(label, remove);\n  list.append(item);\n\n  remove.addEventListener(\"click\", () => {\n    item.remove();\n    emptyState.hidden = list.children.length > 0;\n    feedback.textContent = \"Elemento quitado de la lista.\";\n  });\n\n  emptyState.hidden = true;\n  feedback.textContent = \"Nuevo li creado y agregado al final de la lista.\";\n  form.reset();\n  input.focus();\n});",
+          "starterHtml": "<main class=\"demo\">\n  <header class=\"demo__header\">\n    <span class=\"demo__eyebrow\">LABORATORIO DOM</span>\n    <h2>Mi lista de tareas</h2>\n    <p>Agregá un elemento y observá cómo se incorpora al documento.</p>\n  </header>\n  <form id=\"taskForm\" class=\"task-form\">\n    <label for=\"taskInput\">Nueva tarea</label>\n    <div class=\"task-form__row\">\n      <input id=\"taskInput\" name=\"task\" type=\"text\" maxlength=\"52\" placeholder=\"Ej. Practicar el DOM\" required>\n      <button type=\"submit\">Agregar elemento</button>\n    </div>\n  </form>\n  <p id=\"emptyState\" class=\"empty-state\" role=\"status\">Todavía no hay tareas. Creá la primera.</p>\n  <ul id=\"taskList\" class=\"task-list\" aria-label=\"Tareas creadas\"></ul>\n  <p id=\"feedback\" class=\"feedback\" aria-live=\"polite\"></p>\n</main>",
+          "starterCss": "* { box-sizing: border-box; }\nbody { margin: 0; padding: 20px; background: #f2f5fa; color: #17243b; font-family: system-ui, sans-serif; }\n.demo { max-width: 620px; margin: 0 auto; padding: 22px; border: 1px solid #dce4ef; border-radius: 18px; background: #fff; box-shadow: 0 12px 32px #20385d12; }\n.demo__eyebrow { color: #9b741d; font-size: 11px; font-weight: 800; letter-spacing: .12em; }\n.demo__header h2 { margin: 8px 0; font-size: 25px; }\n.demo__header p { margin: 0 0 22px; color: #617089; font-size: 14px; line-height: 1.55; }\n.task-form label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }\n.task-form__row { display: flex; gap: 8px; }\n.task-form input { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font: inherit; }\n.task-form button, .task-remove { border: 0; border-radius: 9px; background: #b58b2c; color: #fff; font: 700 12px system-ui, sans-serif; cursor: pointer; }\n.task-form button { padding: 0 14px; }\n.task-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }\n.task-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e0e7f0; border-radius: 10px; background: #f8fafc; }\n.task-item span { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }\n.task-remove { flex: 0 0 auto; padding: 8px 10px; background: #e8edf5; color: #40516c; }\n.empty-state, .feedback { color: #65748c; font-size: 13px; line-height: 1.5; }\n.feedback { min-height: 20px; margin-bottom: 0; }\nbutton:focus-visible, input:focus-visible { outline: 3px solid #6a91e8; outline-offset: 3px; }\n@media (max-width: 440px) { body { padding: 10px; } .demo { padding: 16px; } .task-form__row { flex-direction: column; } .task-form button { min-height: 42px; }}",
+          "starterJs": "const form = document.querySelector(\"#taskForm\");\nconst input = document.querySelector(\"#taskInput\");\nconst list = document.querySelector(\"#taskList\");\nconst emptyState = document.querySelector(\"#emptyState\");\nconst feedback = document.querySelector(\"#feedback\");\n\nform.addEventListener(\"submit\", event => {\n  event.preventDefault();\n  const text = input.value.trim();\n\n  if (!text) {\n    feedback.textContent = \"Escribí una tarea antes de agregarla.\";\n    input.focus();\n    return;\n  }\n\n  // 1. Crear los nodos que formarán el nuevo elemento.\n  const item = document.createElement(\"li\");\n  const label = document.createElement(\"span\");\n  const remove = document.createElement(\"button\");\n\n  // 2. Preparar el contenido y los atributos.\n  item.classList.add(\"task-item\");\n  label.textContent = text;\n  remove.type = \"button\";\n  remove.classList.add(\"task-remove\");\n  remove.textContent = \"Quitar\";\n\n  // 3. Conectar los hijos y luego insertar el elemento en la lista.\n  item.append(label, remove);\n  list.append(item);\n\n  remove.addEventListener(\"click\", () => {\n    item.remove();\n    emptyState.hidden = list.children.length > 0;\n    feedback.textContent = \"Elemento quitado de la lista.\";\n  });\n\n  emptyState.hidden = true;\n  feedback.textContent = \"Nuevo li creado y agregado al final de la lista.\";\n  form.reset();\n  input.focus();\n});"
         },
         "challenge": {
           "title": "Desafío práctico",
-          "prompt": "Aplicá «Crear y agregar elementos: createElement() y append()» al laboratorio. Hacé dos modificaciones deliberadas: una en el código JavaScript y otra en los datos o en la interfaz. Explicá qué cambiaste y qué resultado esperabas obtener.",
+          "prompt": "Ampliá la lista del laboratorio con un botón «Vaciar tareas». Crealo con document.createElement(), asignale el texto con textContent, escuchá su evento click y agregalo a la interfaz con append(). Al pulsarlo, quitá todas las tareas y volvé a mostrar el mensaje de lista vacía.",
           "hints": [
-            "Leé el ejemplo completo antes de modificarlo.",
-            "Cambiá una cosa por vez para identificar su efecto.",
-            "Usá console.log() y DevTools para comprobar los valores.",
-            "Probá también un caso límite: array vacío, valor cero, dato ausente o respuesta fallida, según el tema.",
-            "Explicá qué hace cada línea importante y por qué elegiste ese método."
+            "Seleccioná la lista y el mensaje de estado que ya existen en el HTML.",
+            "Creá un botón nuevo y asigná type = \"button\" para que no intente enviar el formulario.",
+            "Usá textContent para definir su etiqueta y append() para incorporarlo.",
+            "En el evento click, podés usar replaceChildren() para quitar los hijos de la lista.",
+            "Actualizá la propiedad hidden del mensaje de estado después de vaciar la lista."
           ],
-          "solution": "const titulo = document.querySelector(\"#titulo\");\ntitulo.textContent = \"Texto actualizado\";\ntitulo.classList.add(\"resaltado\");"
+          "solution": "const clearButton = document.createElement(\"button\");\nclearButton.type = \"button\";\nclearButton.textContent = \"Vaciar tareas\";\nclearButton.addEventListener(\"click\", () => {\n  list.replaceChildren();\n  emptyState.hidden = false;\n  feedback.textContent = \"La lista quedó vacía.\";\n});\n\ndocument.querySelector(\".demo\").append(clearButton);"
         },
         "quiz": {
-          "question": "¿Cuál afirmación es correcta sobre crear y agregar elementos: createelement() y append()?",
+          "question": "¿Qué ocurre después de ejecutar const item = document.createElement(\"li\") si todavía no llamaste a append()?",
           "options": [
-            "querySelector devuelve el primer elemento coincidente",
-            "querySelector siempre devuelve una lista",
-            "textContent interpreta HTML"
+            "Se crea un nodo nuevo, pero todavía no se incorpora al documento.",
+            "El navegador agrega automáticamente el li al final del body.",
+            "Se obtiene una cadena de texto con la etiqueta li."
           ],
           "correct": 0,
-          "explanation": "Usá querySelector para seleccionar, textContent para texto y classList para clases. Evitá insertar HTML no confiable mediante innerHTML."
+          "explanation": "createElement() devuelve un nuevo elemento. Para que forme parte del árbol del documento, tenés que insertarlo, por ejemplo con append()."
         }
       },
       "resources": [
-        "https://developer.mozilla.org/es/docs/Web/JavaScript",
-        "https://developer.mozilla.org/es/docs/Web/JavaScript/Guide"
+        "https://developer.mozilla.org/es/docs/Web/API/Document/createElement",
+        "https://developer.mozilla.org/es/docs/Web/API/Element/append",
+        "https://developer.mozilla.org/es/docs/Web/API/Document/createDocumentFragment",
+        "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html"
       ]
     },
     {
