@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "d96d40b884d092d6",
+  "version": "085e842672c4eae9",
   "files": [
     {
       "path": "data/challenges.json",
@@ -164,7 +164,7 @@
     },
     {
       "path": "data/js-articulos.json",
-      "sha256": "8f81e37d95c6debd788e9018db801efc5b500793ffee1eefae4ec9ca5f6673cb"
+      "sha256": "e6c630cfb1f2be6deef0327981d48ac30daf80a850ee5305f8e4263e46bc3b86"
     },
     {
       "path": "data/js-categorias.json",
