@@ -38,6 +38,18 @@ Los retos mantienen su progreso existente en `webdevbook.challenges.v1`. Elimina
 La página [Centro de módulos](pages/modules.html) muestra el núcleo, las 20 bibliotecas (HTML, CSS, JavaScript y 17 bibliotecas tecnológicas), laboratorios y recursos multimedia. Permite buscar y filtrar módulos, marcar prioridades, consultar el almacenamiento y administrar cada paquete tecnológico. Los laboratorios y multimedia quedan reservados para las etapas 3 y 4.
 
 El administrador usa IndexedDB `webdev-book-modules` para las preferencias y las instalaciones. Esta base no se mezcla con el actualizador de contenido `webdev-book-content`. La cuota estimada del navegador es orientativa y corresponde al origen completo, no a una medición exclusiva de WebDev Book.
+## Actualizaciones OTA de la aplicación
+
+El actualizador de Android publica un manifiesto SHA-256 con una lista permitida de archivos actualizables: datos JSON, JavaScript, CSS, páginas HTML, imágenes, iconos, fuentes y archivos fuente/documentación de los proyectos. No incluye el catálogo monolítico `data/tools.json`, paquetes de bibliotecas/laboratorios, el propio `service-worker.js` ni configuración nativa.
+
+- `scripts/generate-content-manifest.mjs` calcula ruta, tamaño, tipo MIME y SHA-256 de cada archivo permitido.
+- `scripts/validate-content-manifest.mjs` verifica rutas, tamaños, tipos MIME, hashes, orden y límites del paquete antes de publicarlo o compilar Android.
+- `js/content-updates.js` descarga en lotes, valida cada archivo y guarda el paquete completo en IndexedDB `webdev-book-content` dentro de una transacción. Si falla una descarga o una verificación, no se aplica un paquete parcial.
+- `service-worker.js` entrega primero los archivos OTA verificados desde IndexedDB y conserva las estrategias de caché/red como alternativa.
+- `js/pwa.js` registra el Service Worker tanto en GitHub Pages como en el WebView de Capacitor. Android habilita la resolución de peticiones de Service Worker con `android.resolveServiceWorkerRequests`.
+
+El manifiesto admite futuros archivos únicamente dentro de las rutas y extensiones autorizadas por el generador, el actualizador y el Service Worker. Para distribuir un nuevo tipo de archivo hay que habilitarlo en esos tres puntos y añadir su tipo MIME y validaciones correspondientes. La primera APK con este motor es necesaria para activar las actualizaciones OTA de recursos; después, los cambios compatibles de contenido, interfaz y archivos estáticos pueden llegar sin reinstalar la APK. El progreso, favoritos y otros datos de aprendizaje permanecen en sus almacenes separados.
+
 ## Bibliotecas descargables por tecnología
 
 Las 17 bibliotecas tecnológicas se distribuyen como paquetes JSON independientes en `modules/libraries/packages/<id>.json`. El manifiesto `modules/libraries/manifest.json` registra para cada paquete su ruta, versión, tamaño UTF-8, cantidad de artículos y hash SHA-256. `modules/libraries/ecosystem.json` conserva metadatos resumidos para relaciones entre tecnologías y proyectos integradores; `modules/libraries/search-index.json` mantiene el buscador global sin cargar todas las bibliotecas completas.
