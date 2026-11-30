@@ -8,6 +8,14 @@ on:
     paths:
       - 'data/*.json'
       - 'data/**/*.json'
+      - 'js/**'
+      - 'css/**'
+      - 'pages/**'
+      - 'assets/**'
+      - 'projects/**'
+      - 'index.html'
+      - 'offline.html'
+      - 'manifest.json'
       # Bootstrap the checksums after this updater is merged into main.
       - '.github/workflows/publish-content-manifest.yml'
       - 'scripts/generate-content-manifest.mjs'
@@ -36,7 +44,9 @@ jobs:
           node-version: 22
 
       - name: Generate manifest
-        run: node scripts/generate-content-manifest.mjs
+        run: |
+          node scripts/generate-content-manifest.mjs
+          node scripts/validate-content-manifest.mjs
 
       - name: Commit manifest when it changed
         shell: bash

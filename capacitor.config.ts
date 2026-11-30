@@ -6,7 +6,9 @@ const config: CapacitorConfig = {
   webDir: 'www',
   bundledWebRuntime: false,
   android: {
-    backgroundColor: '#080d18'
+    backgroundColor: '#080d18',
+    // El Service Worker procesa recursos de la app dentro del WebView de Capacitor.
+    resolveServiceWorkerRequests: true
   }
 };
 

@@ -1,9 +1,10 @@
 "use strict";
 
-const CACHE_VERSION = "webdev-book-v24";
+const CACHE_VERSION = "webdev-book-v25";
 const SHELL_CACHE = CACHE_VERSION + "-shell";
 const RUNTIME_CACHE = CACHE_VERSION + "-runtime";
-const APP_BASE = new URL("/WebDev-Boock/", self.location.origin);
+// El mismo worker sirve GitHub Pages (/WebDev-Boock/) y Capacitor Android (/).
+const APP_BASE = new URL("./", self.registration.scope);
 const CORE_FILES = [
   "",
   "index.html",
@@ -248,6 +249,89 @@ self.addEventListener("activate", event => {
 
 const isAppRequest = url => url.origin === APP_BASE.origin && url.pathname.startsWith(APP_BASE.pathname);
 
+const CONTENT_DB = "webdev-book-content";
+let contentDbPromise;
+
+function openContentDatabase() {
+  if (contentDbPromise) return contentDbPromise;
+  contentDbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(CONTENT_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("files")) db.createObjectStore("files", { keyPath: "path" });
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("No se pudo abrir el almacén de contenido."));
+    request.onblocked = () => reject(new Error("La base de datos de contenido está bloqueada."));
+  });
+  return contentDbPromise;
+}
+
+function appRelativePath(url) {
+  if (!isAppRequest(url)) return null;
+  let path = url.pathname.slice(new URL(APP_BASE).pathname.length);
+  try { path = decodeURIComponent(path); } catch { return null; }
+  return path || "index.html";
+}
+
+function updateablePath(path) {
+  if (typeof path !== "string" || path.startsWith("/") || path.includes("\\") ||
+      path.split("/").some(part => !part || part === "." || part === "..")) return false;
+  const name = path.split("/").pop() || "";
+  const dot = name.lastIndexOf(".");
+  const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
+  if (["index.html", "offline.html", "manifest.json"].includes(path)) return true;
+  if (path.startsWith("data/")) return ext === ".json" && path !== "data/tools.json";
+  if (path.startsWith("js/")) return ext === ".js" || ext === ".mjs";
+  if (path.startsWith("css/")) return ext === ".css";
+  if (path.startsWith("pages/")) return ext === ".html";
+  if (path.startsWith("assets/")) return [".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".otf"].includes(ext);
+  if (path.startsWith("projects/")) return [
+    ".html", ".json", ".js", ".mjs", ".css", ".md", ".ts", ".tsx", ".jsx",
+    ".sql", ".prisma", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif",
+    ".woff", ".woff2", ".ttf", ".otf"
+  ].includes(ext);
+  return false;
+}
+
+function mimeTypeForPath(path) {
+  const name = path.split("/").pop() || "";
+  const dot = name.lastIndexOf(".");
+  const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
+  const types = {
+    ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
+    ".ico": "image/x-icon", ".woff": "font/woff", ".woff2": "font/woff2",
+    ".ttf": "font/ttf", ".otf": "font/otf", ".md": "text/markdown; charset=utf-8",
+    ".ts": "text/plain; charset=utf-8", ".tsx": "text/plain; charset=utf-8",
+    ".jsx": "text/javascript; charset=utf-8", ".sql": "text/plain; charset=utf-8",
+    ".prisma": "text/plain; charset=utf-8"
+  };
+  return types[ext] || "application/octet-stream";
+}
+
+async function updatedAssetResponse(path) {
+  if (!updateablePath(path)) return null;
+  const db = await openContentDatabase();
+  const record = await new Promise((resolve, reject) => {
+    const request = db.transaction("files", "readonly").objectStore("files").get(path);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error("No se pudo leer el archivo actualizado."));
+  });
+  if (!record || record.content == null) return null;
+  return new Response(record.content, {
+    status: 200,
+    headers: {
+      "Content-Type": record.contentType || mimeTypeForPath(path),
+      "Cache-Control": "no-store",
+      "X-WebDev-Asset-Source": "indexeddb"
+    }
+  });
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(RUNTIME_CACHE);
   try {
@@ -304,23 +388,39 @@ self.addEventListener("fetch", event => {
   }
   if (!isAppRequest(url)) return;
 
-  // Los medios solo se conservan en la caché multimedia tras verificar su SHA-256.
+  // Los medios multimedia y paquetes tecnológicos tienen sus propios gestores verificados.
   if (url.pathname.includes("/modules/multimedia/assets/")) return;
-
-  // Los paquetes de tecnología se almacenan una sola vez en IndexedDB después
-  // de verificar tamaño, JSON y SHA-256. No duplicarlos en Cache Storage.
   if (url.pathname.includes("/modules/libraries/packages/")) return;
+
+  // En Android, el Service Worker sirve desde IndexedDB los archivos OTA ya verificados.
+  // En la web/PWA, donde no existe ese registro, continúa con las estrategias de caché normales.
+  const path = appRelativePath(url);
+  if (path && updateablePath(path)) {
+    event.respondWith((async () => {
+      try {
+        const updated = await updatedAssetResponse(path);
+        if (updated) return updated;
+      } catch (error) {
+        console.warn("[WebDev Book] No se pudo leer el recurso actualizado; se usa el archivo local o la caché.", error);
+      }
+      if (request.mode === "navigate") return networkFirst(request);
+      if (url.pathname.endsWith(".json")) return networkFirst(request);
+      if (["style", "script", "image", "font"].includes(request.destination)) {
+        return staleWhileRevalidate(request);
+      }
+      return fetch(request);
+    })());
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));
     return;
   }
-
   if (url.pathname.endsWith(".json")) {
     event.respondWith(networkFirst(request));
     return;
   }
-
   if (["style", "script", "image", "font"].includes(request.destination)) {
     event.respondWith(staleWhileRevalidate(request));
   }
