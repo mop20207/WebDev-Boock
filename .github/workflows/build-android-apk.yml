@@ -11,6 +11,7 @@ on:
       - feat/interactive-laboratories
       - feat/versioned-lab-catalog
       - feat/multimedia-library
+      - feat/native-static-asset-updates
     paths:
       - 'assets/**'
       - 'css/**'
@@ -70,7 +71,6 @@ jobs:
           node --check js/pwa.js
           node --check js/content-updates.js
           node --check service-worker.js
-          node --check js/content-updates.js
           node --check js/module-manager.js
           node --check js/library-packages.js
           node --check js/lab-packages.js
