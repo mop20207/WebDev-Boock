@@ -276,7 +276,7 @@ function appRelativePath(url) {
 }
 
 function updateablePath(path) {
-  if (typeof path !== "string" || path.startsWith("/") || path.includes("\\\\") ||
+  if (typeof path !== "string" || path.startsWith("/") || path.includes("\\") ||
       path.split("/").some(part => !part || part === "." || part === "..")) return false;
   const name = path.split("/").pop() || "";
   const dot = name.lastIndexOf(".");
