@@ -21,6 +21,7 @@ on:
       - 'index.html'
       - 'offline.html'
       - 'manifest.json'
+      - 'service-worker.js'
       - 'package.json'
       - 'capacitor.config.ts'
       - 'scripts/**'
@@ -66,6 +67,9 @@ jobs:
       - name: Validate update scripts and generate packaged manifest
         run: |
           node --check js/navigation.js
+          node --check js/pwa.js
+          node --check js/content-updates.js
+          node --check service-worker.js
           node --check js/content-updates.js
           node --check js/module-manager.js
           node --check js/library-packages.js
@@ -82,6 +86,7 @@ jobs:
           node --check scripts/generate-library-packages.mjs
           node --check scripts/validate-library-packages.mjs
           node --check scripts/generate-content-manifest.mjs
+          node --check scripts/validate-content-manifest.mjs
           node scripts/generate-library-packages.mjs
           node scripts/validate-library-packages.mjs
           node scripts/generate-lab-packages.mjs
@@ -92,6 +97,7 @@ jobs:
           node scripts/validate-multimedia.mjs
           node scripts/validate-module-catalog.mjs
           node scripts/generate-content-manifest.mjs
+          node scripts/validate-content-manifest.mjs
 
       - name: Prepare local web application
         run: npm run prepare:web
