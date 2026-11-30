@@ -217,6 +217,29 @@
     if (check) check.disabled = state === "checking" || state === "downloading";
   }
 
+  async function waitForNativeServiceWorker() {
+    if (!window.Capacitor?.isNativePlatform?.()) return;
+    if (!("serviceWorker" in navigator)) {
+      throw new Error("Este WebView no permite activar el motor necesario para actualizar CSS y JavaScript.");
+    }
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(
+        "El motor de actualización todavía no está listo. Cerrá y abrí WebDev Book e intentá nuevamente."
+      )), 30000);
+      navigator.serviceWorker.ready.then(registration => {
+        clearTimeout(timer);
+        if (!registration.active) {
+          reject(new Error("El motor de archivos actualizables no se activó. Se conserva la versión instalada."));
+          return;
+        }
+        resolve();
+      }).catch(error => {
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
+  }
+
   async function check(options = {}) {
     if (checkPromise) return checkPromise;
     checkPromise = (async () => {
@@ -227,6 +250,7 @@
       pendingApply = false;
       updateStatus("Buscando actualizaciones…", "Consultando el contenido publicado en GitHub.", "checking");
       try {
+        await waitForNativeServiceWorker();
         const manifest = await getManifest();
         const pending = [];
         for (const file of manifest.files) {
